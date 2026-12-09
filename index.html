@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מעבדת הלב – מבנה הלב וכלי הדם</title>
+<meta name="claude:search" content="משחק לימוד אינטראקטיבי בעברית על מבנה הלב וכלי הדם. כולל התאמת חלקי הלב, סידור מסלול הדם וחידון על עורקים, ורידים נימים. דומה לאפליקציית לימוד או חידון אנטומיה.">
+<style>
+:root{--bg:#fbf6f5;--card:#fff;--ink:#2a1c1c;--mut:#7a6666;--red:#c62839;--blue:#2b6cb0;--ok:#2f855a;--bad:#c53030;--line:#ead9d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1415;--card:#2a1e20;--ink:#f6eae8;--mut:#b99f9c;--red:#ef5b6b;--blue:#63a4e8;--ok:#5fcf91;--bad:#f27474;--line:#44302f}}
+:root[data-theme="dark"]{--bg:#1c1415;--card:#2a1e20;--ink:#f6eae8;--mut:#b99f9c;--red:#ef5b6b;--blue:#63a4e8;--ok:#5fcf91;--bad:#f27474;--line:#44302f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo","Segoe UI",Arial,sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 4px;color:var(--red)}
+h2{font-size:20px;margin:0 0 6px}
+p.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:right;font:inherit;color:inherit;cursor:pointer;background:var(--card);border:2px solid var(--red);border-radius:14px;padding:16px;margin-bottom:12px}
+.menu-item .ic{font-size:30px}
+.menu-item b{display:block;font-size:18px}
+.menu-item span.d{color:var(--mut);font-size:14px}
+button.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px}
+button.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.back{margin-bottom:10px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{font:inherit;color:inherit;text-align:right;cursor:pointer;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.fb{min-height:24px;margin-top:10px;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:110px}
+.tabs button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:inherit;color:inherit;cursor:pointer;background:var(--bg);border:1.5px solid var(--blue);border-radius:20px;padding:8px 14px}
+.chip.used{opacity:.35;pointer-events:none}
+.seq{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.seq li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.score{font-size:44px;text-align:center;margin:10px 0;color:var(--red);font-weight:700}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var app=document.getElementById('app');
+var total=0,done={};
+
+var heartQ=[
+ ["החדר שמזרים דם מחומצן לכל הגוף דרך אבי העורקים","החדר השמאלי",["החדר השמאלי","החדר הימני","העלייה הימנית","העלייה השמאלית"]],
+ ["החדר שמזרים דם דל חמצן אל הריאות","החדר הימני",["החדר הימני","החדר השמאלי","העלייה השמאלית","מחיצת הלב"]],
+ ["החדר שמקבל דם מחומצן מהריאות דרך ורידי הריאה","העלייה השמאלית",["העלייה השמאלית","העלייה הימנית","החדר הימני","אבי העורקים"]],
+ ["החדר שמקבל דם דל חמצן מהווריד העליון והתחתון","העלייה הימנית",["העלייה הימנית","העלייה השמאלית","החדר השמאלי","עורק הריאה"]],
+ ["המסתם בין העלייה השמאלית לחדר השמאלי","המסתם הדו־צניפי (המיטרלי)",["המסתם הדו־צניפי (המיטרלי)","המסתם התלת־צניפי","מסתם אבי העורקים","מסתם עורק הריאה"]],
+ ["המסתם בין העלייה הימנית לחדר הימני","המסתם התלת־צניפי",["המסתם התלת־צניפי","המסתם הדו־צניפי (המיטרלי)","מסתם אבי העורקים","מסתם עורק הריאה"]],
+ ["הקיר העבה ביותר בלב, בגלל העומס על החדר השמאלי","שריר הלב של החדר השמאלי",["שריר הלב של החדר השמאלי","קיר העלייה הימנית","קיר החדר הימני","קרום הלב"]],
+ ["השכבה החיצונית של דופן הלב","האפיקרד",["האפיקרד","המיוקרד","האנדוקרד","הפריקרד הסיבי"]]
+];
+var vesselQ=[
+ ["איזה כלי דם נושא דם מהלב אל הגוף ובעל דופן שרירית עבה?","עורק",["עורק","וריד","נימית","ורידית"]],
+ ["באיזה כלי דם מתרחשת חילופי גזים וחומרים עם הרקמות?","נימים",["נימים","עורקים","ורידים","אבי העורקים"]],
+ ["לאיזה כלי דם יש מסתמים שמונעים זרימה חוזרת?","ורידים",["ורידים","עורקים","נימים","עורקיקים"]],
+ ["מהו העורק היחיד בגוף שנושא דם דל חמצן?","עורק הריאה",["עורק הריאה","אבי העורקים","עורק הכליה","עורק התרדמה"]],
+ ["מהו הווריד היחיד בגוף שנושא דם מחומצן?","ורידי הריאה",["ורידי הריאה","הווריד התחתון","הווריד העליון","וריד השער"]],
+ ["מהו דופן הנימית?","שכבה אחת של תאי אנדותל",["שכבה אחת של תאי אנדותל","שלוש שכבות עם שריר עבה","שכבת שריר חלק בלבד","שכבת קולגן בלבד"]],
+ ["אילו עורקים מספקים דם לשריר הלב עצמו?","העורקים הכליליים",["העורקים הכליליים","עורקי התרדמה","העורקים הכלייתיים","עורקי הריאה"]]
+];
+var flow=["העלייה הימנית","המסתם התלת־צניפי","החדר הימני","עורק הריאה","הריאות","ורידי הריאה","העלייה השמאלית","המסתם הדו־צניפי","החדר השמאלי","אבי העורקים"];
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function menu(){
+ app.innerHTML='<h1>🫀 מעבדת הלב</h1><p class="sub">בחרו נושא להתחיל</p>'+
+ '<button class="menu-item" onclick="chapter()"><span class="ic">🫀</span><span><b>מבנה הלב וכלי הדם</b><span class="d">חלקי הלב, מסלול הדם וסוגי כלי דם</span></span></button>';
+}
+
+function chapter(tab){
+ tab=tab||'a';
+ var names={a:'חלקי הלב',b:'מסלול הדם',c:'כלי הדם'};
+ var h='<button class="btn back" onclick="menu()">→ לתפריט</button><h2>מבנה הלב וכלי הדם</h2><div class="tabs">';
+ for(var k in names)h+='<button class="btn '+(k==tab?'on':'')+'" onclick="chapter(\''+k+'\')">'+(done[k]?'✓ ':'')+names[k]+'</button>';
+ h+='</div><div id="act"></div>';
+ app.innerHTML=h;
+ if(tab=='a')quiz(heartQ,'a');else if(tab=='b')order();else quiz(vesselQ,'c');
+}
+
+function quiz(src,key){
+ var qs=shuffle(src),i=0,sc=0,act=document.getElementById('act');
+ function show(){
+  if(i>=qs.length){done[key]=1;act.innerHTML='<div class="card"><div class="score">'+sc+' / '+qs.length+'</div><p style="text-align:center">'+(sc==qs.length?'מצוין! שליטה מלאה 🎉':'כל הכבוד, נסו שוב לשיפור.')+'</p><div style="text-align:center"><button class="btn pri" onclick="chapter(\''+key+'\')">שחקו שוב</button></div></div>';return}
+  var q=qs[i];
+  act.innerHTML='<div class="card"><div>שאלה '+(i+1)+' מתוך '+qs.length+'</div><div class="bar"><i style="width:'+(i/qs.length*100)+'%"></i></div><b>'+q[0]+'</b><div class="opts" id="o"></div><div class="fb" id="fb"></div></div>';
+  var o=document.getElementById('o'),lock=false;
+  shuffle(q[2]).forEach(function(t){
+   var b=document.createElement('button');b.className='opt';b.textContent=t;
+   b.onclick=function(){
+    if(lock)return;lock=true;
+    var fb=document.getElementById('fb');
+    if(t==q[1]){b.classList.add('ok');sc++;fb.textContent='נכון! ✓'}
+    else{b.classList.add('bad');fb.textContent='התשובה הנכונה: '+q[1];
+     [].forEach.call(o.children,function(x){if(x.textContent==q[1])x.classList.add('ok')})}
+    setTimeout(function(){i++;show()},1200);
+   };
+   o.appendChild(b);
+  });
+ }
+ show();
+}
+
+function order(){
+ var act=document.getElementById('act'),pos=0,mistakes=0;
+ act.innerHTML='<div class="card"><b>סדרו את מסלול הדם</b><p class="sub" style="margin:4px 0 0">מהווריד הגדול ועד אבי העורקים. לחצו על המרכיבים לפי הסדר.</p><ul class="seq" id="s"></ul><div class="chips" id="c"></div><div class="fb" id="fb"></div></div>';
+ var s=document.getElementById('s'),c=document.getElementById('c'),fb=document.getElementById('fb');
+ shuffle(flow).forEach(function(t){
+  var b=document.createElement('button');b.className='chip';b.textContent=t;
+  b.onclick=function(){
+   if(t==flow[pos]){
+    b.classList.add('used');var li=document.createElement('li');li.textContent=(pos+1)+'. '+t;s.appendChild(li);pos++;fb.textContent='';
+    if(pos==flow.length){done.b=1;fb.innerHTML='🎉 מסלול נכון! טעויות: '+mistakes+' <button class="btn pri" onclick="chapter(\'b\')">שחקו שוב</button>'}
+   }else{mistakes++;fb.style.color='var(--bad)';fb.textContent='לא זה הצעד הבא, נסו שוב'}
+  };
+  c.appendChild(b);
+ });
+}
+menu();
+</script>
+</body>
+</html>
